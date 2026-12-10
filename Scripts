@@ -1,1 +1,65 @@
+#!/usr/bin/env python3
+"""
+Main entry point for running the full evolutionary experiment.
+Usage:
+    python scripts/run_experiment.py --config configs/experiment_config.json --seed 42
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# add src to path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from evolution import EvolutionaryOptimizer
+from evaluate import stub_evaluate
+
+
+def load_config(path: str) -> dict:
+    with open(path) as f:
+        return json.load(f)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=str, default="configs/experiment_config.json")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output_dir", type=str, default="results")
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    Path(args.output_dir).mkdir(parents=True, exist_ok=True)
+
+    def eval_fn(ind):
+        return stub_evaluate(ind, n_instances=30, seed=args.seed)
+
+    optimizer = EvolutionaryOptimizer(config, evaluate_fn=eval_fn)
+    best = optimizer.run(seed=args.seed)
+
+    print("=" * 60)
+    print(f"Best fitness : {best.fitness:.4f}")
+    print(f"Accuracy     : {best.metrics.get('accuracy', 0):.4f}")
+    print(f"Token cost   : {best.metrics.get('token_cost', 0):.1f}")
+    print(f"Stability    : {best.metrics.get('stability', 0):.4f}")
+    print(f"Roles        : {best.role_assignment}")
+    print(f"# Edges      : {len(best.edges)}")
+    print("=" * 60)
+
+    # save artifacts
+    optimizer.save_history(f"{args.output_dir}/history_seed{args.seed}.json")
+    with open(f"{args.output_dir}/best_architecture_seed{args.seed}.json", "w") as f:
+        json.dump({
+            "roles": best.role_assignment,
+            "edges": list(best.edges),
+            "fitness": best.fitness,
+            "metrics": best.metrics
+        }, f, indent=2)
+
+    print(f"Results written to {args.output_dir}/")
+
+
+if __name__ == "__main__":
+    main()
 
