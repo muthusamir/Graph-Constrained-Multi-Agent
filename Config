@@ -1,0 +1,99 @@
+{
+  "experiment": {
+    "name": "GraphConstrainedEvolutionaryMultiAgentReasoning",
+    "version": "1.0.0",
+    "description": "Population-based evolutionary optimization of graph-constrained multi-agent LLM reasoning architectures",
+    "random_seeds": [42, 123, 456, 789, 1011, 1213, 1415, 1617, 1819, 2021],
+    "num_independent_runs": 10
+  },
+
+  "model": {
+    "name": "gpt-4o-mini",
+    "api_version": "2024-07-18",
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 512,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0
+  },
+
+  "evolutionary": {
+    "population_size": 20,
+    "max_generations": 50,
+    "mutation_probability": 0.15,
+    "tournament_size": 3,
+    "elitism_rate": 0.05,
+    "crossover_type": "uniform",
+    "fitness_weights": {
+      "accuracy": 0.45,
+      "cost": 0.25,
+      "latency": 0.15,
+      "stability": 0.15
+    },
+    "stability_samples": 3
+  },
+
+  "search_space": {
+    "roles": ["Planner", "Solver", "Critic", "Verifier"],
+    "max_nodes": 4,
+    "require_connected": true,
+    "single_entry_exit": true,
+    "program_units_min": 2,
+    "program_units_max": 6
+  },
+
+  "budget": {
+    "max_llm_calls_per_run": 8000,
+    "max_tokens_per_evaluation": 4096,
+    "search_phase_token_limit": 6000,
+    "inference_phase_token_limit": 2000
+  },
+
+  "datasets": {
+    "logical_reasoning": {
+      "source": "custom_logical_v1",
+      "n_instances": 200,
+      "split": "test",
+      "seed": 42
+    },
+    "mathematical_reasoning": {
+      "source": "gsm8k_style_subset",
+      "n_instances": 250,
+      "split": "test",
+      "seed": 42
+    },
+    "multi_hop_qa": {
+      "source": "hotpotqa_style_subset",
+      "n_instances": 300,
+      "split": "test",
+      "seed": 42
+    },
+    "planning_verification": {
+      "source": "custom_planning_v1",
+      "n_instances": 150,
+      "split": "test",
+      "seed": 42
+    }
+  },
+
+  "evaluation": {
+    "metrics": [
+      "accuracy",
+      "token_cost",
+      "latency",
+      "stability",
+      "role_utilization",
+      "edge_utilization",
+      "error_propagation_depth"
+    ],
+    "report_search_vs_inference_cost": true,
+    "confidence_level": 0.95
+  },
+
+  "logging": {
+    "log_intermediate_states": true,
+    "log_optimization_trajectory": true,
+    "save_best_architecture_each_gen": true,
+    "output_dir": "./results"
+  }
+}
